@@ -1,0 +1,587 @@
+{
+  "name": "TOOL - Create report for date period",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -784,
+        224
+      ],
+      "id": "32fbfa5b-fff7-436f-9576-00f8417b3b04",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fcKjek-wkVz9xTgjl8bFe_LU3NndDv_pgsHtoi16yTM",
+          "mode": "list",
+          "cachedResultName": "Email automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fcKjek-wkVz9xTgjl8bFe_LU3NndDv_pgsHtoi16yTM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Аркуш1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fcKjek-wkVz9xTgjl8bFe_LU3NndDv_pgsHtoi16yTM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -112,
+        32
+      ],
+      "id": "88a86f7f-7c49-4359-93d6-9990cac2fb86",
+      "name": "Read all records",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ItSMJ2w9AqLAUTVz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cc664242-ac96-40e8-af23-952231bf35d8",
+              "leftValue": "={{ $json.received_at.split('T')[0] }}",
+              "rightValue": "={{ $('Start').first().json.start }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            },
+            {
+              "id": "75159876-fc6d-4d67-b80e-29e48acd9163",
+              "leftValue": "={{ $json.received_at.split('T')[0]  }}",
+              "rightValue": "={{ $('Start').first().json.end }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        32
+      ],
+      "id": "18aace03-781d-40c0-80f7-215cc8bd6f31",
+      "name": "filter by date",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "records",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -64
+      ],
+      "id": "664866bd-f7d0-4852-8756-a07f168d5a69",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9a493c6-7251-49a4-bf0e-56c85aef4dfb",
+              "name": "count",
+              "value": "={{ $json.records.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        -64
+      ],
+      "id": "b2990ca7-fb23-4f1c-8f98-52f2b47f0da3",
+      "name": "Calculate count metric"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = $('Aggregate').first().json.records;\n\nlet total = 0;\nlet negative = 0;\n\nfor (const record of records) {\n  total++;\n\n  if (\n    record.sentiment === 'angry' ||\n    record.sentiment === 'frustrated'\n  ) {\n    negative++;\n  }\n}\n\nconst percentage = total > 0\n  ? ((negative / total) * 100).toFixed(2)\n  : 0;\n\nreturn [{\n  json: {\n    total_emails: total,\n    negative_count: negative,\n    negative_percentage: parseFloat(percentage),\n    label: `${percentage}%`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        -64
+      ],
+      "id": "1e8c8d96-a3fb-4791-ab74-3685abfbb115",
+      "name": "Calculate negative sentiment metric"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = $('Aggregate').first().json.records;\n\nlet total = 0;\nlet requiresHuman = 0;\n\nfor (const record of records) {\n  total++;\n\n  if (record.requires_human === true) {\n    requiresHuman++;\n  }\n}\n\nconst percentage = total > 0\n  ? ((requiresHuman / total) * 100).toFixed(2)\n  : 0;\n\nreturn [{\n  json: {\n    requires_human_count: requiresHuman,\n    requires_human_percentage: parseFloat(percentage),\n    label: `${percentage}%`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -64
+      ],
+      "id": "235d7079-06b8-49da-b6f2-bee8c05da239",
+      "name": "Calculate Requires Human Metric"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = $('Aggregate').first().json.records;\n\nconst total = records.length;\nconst categoryStats = {};\n\nfor (const record of records) {\n  const category = record.category || 'Невідомо';\n  categoryStats[category] = (categoryStats[category] || 0) + 1;\n}\n\nconst top3 = Object.entries(categoryStats)\n  .sort((a, b) => b[1] - a[1])\n  .slice(0, 3)\n  .map(([category, count], index) => ({\n    rank: index + 1,\n    category,\n    count,\n    percentage: Number(((count / total) * 100).toFixed(2))\n  }));\n\nreturn [{\n  json: {\n    top_3_categories: top3\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        -64
+      ],
+      "id": "2342049c-cdc3-41ff-b08c-5145266dbe45",
+      "name": "Calculate TOP-3 Categories"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5dd9a0df-73a8-4051-9004-f05f12ffa799",
+              "name": "count",
+              "value": "={{ $('Calculate count metric').first().json.count }}",
+              "type": "number"
+            },
+            {
+              "id": "b819864e-9607-47c3-b9ac-aad4fa97353a",
+              "name": "negativeSentimentPercentage",
+              "value": "={{ $('Calculate negative sentiment metric').first().json.negative_percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "703699f7-327f-4462-91dc-90924a808b50",
+              "name": "requiresHumanPercentage",
+              "value": "={{ $('Calculate Requires Human Metric').item.json.requires_human_percentage }}",
+              "type": "number"
+            },
+            {
+              "id": "7d4d87fa-a9cf-4e0a-a14a-4f1950599d6d",
+              "name": "top3categories",
+              "value": "={{ $json.top_3_categories }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        -64
+      ],
+      "id": "66e51247-6878-4cf2-a80b-07ec3d958db5",
+      "name": "Result"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0698737a-99ca-4ce8-b72f-3debe787ea9b",
+              "leftValue": "={{ $json.start }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7bf758e4-603b-4615-824a-41444b79ab7f",
+              "leftValue": "={{ $json.end }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -560,
+        224
+      ],
+      "id": "de04b8db-0c61-483a-a2a8-5a9146fec099",
+      "name": "IF start or end  exist"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5e6b8ed-2854-4047-82f2-75179a8f1538",
+              "name": "error",
+              "value": "Start or End date is not exists!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        320
+      ],
+      "id": "edca1ed1-550d-48d1-84b5-36c38ddfd0db",
+      "name": "ERROR - no start or end"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b5aa7f13-cf21-49a7-93c3-94b8e77cfd35",
+              "leftValue": "={{ $json.start }}",
+              "rightValue": "^\\d{4}-\\d{2}-\\d{2}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "506b8b2c-83dd-4b5f-9229-44d426fc41fc",
+              "leftValue": "={{ $json.end }}",
+              "rightValue": "^\\d{4}-\\d{2}-\\d{2}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": "",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        128
+      ],
+      "id": "2094f862-b597-45ad-8df1-d65f834b1b6c",
+      "name": "IF dates ar correct"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5e6b8ed-2854-4047-82f2-75179a8f1538",
+              "name": "error",
+              "value": "Start or End date has incorrect format!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        224
+      ],
+      "id": "12b4320a-8166-4044-8765-e5e48e8782e5",
+      "name": "ERROR - start/end has incorrect format"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6d4c084b-49b1-4e5a-9ab4-844ff14c19d5",
+              "leftValue": "={{ Object.keys($json).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        32
+      ],
+      "id": "537c0ead-9f86-43af-a12e-92555b063bc9",
+      "name": "IF there are record"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5dd9a0df-73a8-4051-9004-f05f12ffa799",
+              "name": "count",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "b819864e-9607-47c3-b9ac-aad4fa97353a",
+              "name": "negativeSentimentPercentage",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "703699f7-327f-4462-91dc-90924a808b50",
+              "name": "requiresHumanPercentage",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "7d4d87fa-a9cf-4e0a-a14a-4f1950599d6d",
+              "name": "top3categories",
+              "value": "={{ [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        128
+      ],
+      "id": "79e2b616-7212-45a1-8650-3c8643403226",
+      "name": "ERROR - Empty result"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "IF start or end  exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read all records": {
+      "main": [
+        [
+          {
+            "node": "filter by date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter by date": {
+      "main": [
+        [
+          {
+            "node": "IF there are record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Calculate count metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate count metric": {
+      "main": [
+        [
+          {
+            "node": "Calculate negative sentiment metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate negative sentiment metric": {
+      "main": [
+        [
+          {
+            "node": "Calculate Requires Human Metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Requires Human Metric": {
+      "main": [
+        [
+          {
+            "node": "Calculate TOP-3 Categories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate TOP-3 Categories": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF start or end  exist": {
+      "main": [
+        [
+          {
+            "node": "IF dates ar correct",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ERROR - no start or end",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF dates ar correct": {
+      "main": [
+        [
+          {
+            "node": "Read all records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ERROR - start/end has incorrect format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF there are record": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ERROR - Empty result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "faa9a7e7-98b5-40b0-a5b2-ff97fabdacb6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd4ab89221d7ef8491ff1366da74a7c05685b23922c66917aa4eb97a952e68f4"
+  },
+  "nodeGroups": [],
+  "id": "TEfZbL1YC2mnIfCE",
+  "tags": []
+}

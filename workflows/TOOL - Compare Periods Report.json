@@ -1,0 +1,199 @@
+{
+  "name": "TOOL - Compare Periods Report",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "start1"
+            },
+            {
+              "name": "end1"
+            },
+            {
+              "name": "start2"
+            },
+            {
+              "name": "end2"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -848,
+        -64
+      ],
+      "id": "54cd73e4-6943-4185-ae7b-e787e2aa52bb",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "TEfZbL1YC2mnIfCE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/TEfZbL1YC2mnIfCE",
+          "cachedResultName": "TOOL - Create report for date period"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start": "={{ $json.start1 }}",
+            "end": "={{ $json.end1 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "end",
+              "displayName": "end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        -64
+      ],
+      "id": "737b3759-e0c0-4ebc-ad54-d51218d495e4",
+      "name": "Calculate period 1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "TEfZbL1YC2mnIfCE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/TEfZbL1YC2mnIfCE",
+          "cachedResultName": "TOOL - Create report for date period"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start": "={{ $('Start').first().json.start2 }}",
+            "end": "={{ $('Start').first().json.end2 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "end",
+              "displayName": "end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        -64
+      ],
+      "id": "c062d723-3cb5-4bcb-bc16-d7cc9fcb0144",
+      "name": "Calculate period  2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p1 = $('Calculate period 1').first().json || {};\nconst p2 = $('Calculate period  2').first().json || {};\n\nconst THRESHOLD = 1;\nconst LABELS = {\n  UP: 'зростання',\n  DOWN: 'покращення',\n  STABLE: 'стабільно',\n  ZERO_BASE: 'немає бази',\n  NO_DATA: 'немає даних'\n};\n\nfunction getTrend(v1, v2) {\n  const hasV1 = v1 !== undefined && v1 !== null && v1 !== '';\n  const hasV2 = v2 !== undefined && v2 !== null && v2 !== '';\n\n  if (!hasV1 || !hasV2) {\n    return {\n      value1: hasV1 ? Number(v1) : null,\n      value2: hasV2 ? Number(v2) : null,\n      delta: null,\n      trend: LABELS.NO_DATA\n    };\n  }\n\n  v1 = Number(v1);\n  v2 = Number(v2);\n\n  if (v1 === 0) {\n    return {\n      value1: v1,\n      value2: v2,\n      delta: v2 === 0 ? 0 : null,\n      trend: v2 === 0 ? LABELS.STABLE : LABELS.ZERO_BASE\n    };\n  }\n\n  const delta = ((v2 - v1) / v1) * 100;\n  return {\n    value1: v1,\n    value2: v2,\n    delta: +delta.toFixed(2),\n    trend:\n      delta > THRESHOLD\n        ? LABELS.UP\n        : delta < -THRESHOLD\n        ? LABELS.DOWN\n        : LABELS.STABLE\n  };\n}\n\nreturn [{\n  json: {\n    period_1: p1,\n    period_2: p2,\n    comparison: {\n      count: getTrend(p1.count, p2.count),\n      negative_sentiment: getTrend(\n        p1.negativeSentimentPercentage,\n        p2.negativeSentimentPercentage\n      ),\n      requires_human: getTrend(\n        p1.requiresHumanPercentage,\n        p2.requiresHumanPercentage\n      )\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "65422087-83b1-4546-8178-228f4631aaf6",
+      "name": "Calculate comparison"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Calculate period 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate period 1": {
+      "main": [
+        [
+          {
+            "node": "Calculate period  2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate period  2": {
+      "main": [
+        [
+          {
+            "node": "Calculate comparison",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7711f876-ed68-4e42-b8cc-c740effb023b",
+  "meta": {
+    "instanceId": "bd4ab89221d7ef8491ff1366da74a7c05685b23922c66917aa4eb97a952e68f4"
+  },
+  "nodeGroups": [],
+  "id": "uxtMt5T7GzjAOVIi",
+  "tags": []
+}

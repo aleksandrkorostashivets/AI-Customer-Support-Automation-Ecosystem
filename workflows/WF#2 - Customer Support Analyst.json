@@ -1,0 +1,280 @@
+{
+  "name": "WF#2 - Customer Support Analyst",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Вітаю! 👋 \n\nМене звати Андрій і AI-аналітик BookSpace.\nМожу допомогти зі статистикою звернень клієнтів, аналізом категорій, настроїв, пріоритетів та порівняльними звітами за різні періоди. \n\nНапишіть, який звіт Вас цікавить.",
+        "options": {
+          "inputPlaceholder": "Напишіть тут своє питання",
+          "showWelcomeScreen": true,
+          "getStarted": "Розпочати діалог",
+          "subtitle": "Розпочніть чат — ми допоможемо з будь-якими питаннями щодо замовлень, доставки, оплати та повернень.  Підтримка працює 24/7.",
+          "title": "👋 Вітаємо в BookSpace!",
+          "customCss": ":root {\n  /* Apple-like Colors */\n  --chat--color--primary: #007aff;\n  --chat--color--primary-shade-50: #0066d6;\n  --chat--color--primary--shade-100: #0054b3;\n\n  --chat--color--secondary: #007aff;\n  --chat--color-secondary-shade-50: #0066d6;\n\n  --chat--color-white: #ffffff;\n  --chat--color-light: #f5f5f7;\n  --chat--color-light-shade-50: #ececef;\n  --chat--color-light-shade-100: #d9d9de;\n  --chat--color-medium: #c7c7cc;\n  --chat--color-dark: #1c1c1e;\n  --chat--color-disabled: #c7c7cc;\n\n  --chat--font-family:\n    -apple-system,\n    BlinkMacSystemFont,\n    \"SF Pro Display\",\n    \"SF Pro Text\",\n    sans-serif;\n\n  /* Window */\n  --chat--window--width: 420px;\n  --chat--window--height: 760px;\n  --chat--window--border-radius: 28px;\n  --chat--window--border: none;\n\n  /* Header */\n  --chat--header--background: rgba(255,255,255,0.8);\n  --chat--header--color: #1c1c1e;\n  --chat--header--padding: 20px;\n  --chat--heading--font-size: 1.15rem;\n\n  /* Messages */\n  --chat--message--border-radius: 22px;\n  --chat--message--padding: 12px 16px;\n  --chat--message--margin-bottom: 12px;\n\n  --chat--message--bot--background: #e9e9eb;\n  --chat--message--bot--color: #1c1c1e;\n\n  --chat--message--user--background: #007aff;\n  --chat--message--user--color: #ffffff;\n\n  /* Input */\n  --chat--textarea--height: 54px;\n  --chat--input--background: #ffffff;\n  --chat--input--border-radius: 24px;\n  --chat--input--padding: 14px 18px;\n\n  /* Send Button */\n  --chat--input--send--button--background: transparent;\n  --chat--input--send--button--color: #007aff;\n\n  /* Body */\n  --chat--body--background: #f5f5f7;\n  --chat--footer--background: rgba(255,255,255,0.85);\n}\n\n.chat-window {\n  border-radius: 28px !important;\n  overflow: hidden;\n  box-shadow:\n    0 20px 60px rgba(0,0,0,.12),\n    0 8px 24px rgba(0,0,0,.08);\n}\n\n.chat-header {\n  backdrop-filter: blur(24px);\n  -webkit-backdrop-filter: blur(24px);\n  border-bottom: 1px solid rgba(0,0,0,.06);\n}\n\n.chat-footer {\n  backdrop-filter: blur(24px);\n  -webkit-backdrop-filter: blur(24px);\n  border-top: 1px solid rgba(0,0,0,.06);\n}\n\n.chat-message {\n  max-width: 75%;\n}\n\n.chat-message-from-user {\n  margin-left: auto;\n}\n\n.chat-message-from-bot {\n  margin-right: auto;\n}\n\n.chat-input textarea {\n  border-radius: 24px !important;\n  border: 1px solid rgba(0,0,0,.08) !important;\n}\n\n.chat-toggle {\n  box-shadow:\n    0 10px 30px rgba(0,122,255,.25);\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        64,
+        0
+      ],
+      "id": "51c80a0b-36be-48a2-a47e-68eff86d26f5",
+      "name": "Start",
+      "webhookId": "d2cdec34-14e1-498b-bffe-d7abf95c33a8"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "# РОЛЬ\n\nТи — AI-аналітик служби підтримки клієнтів компанії BookSpace.\n\nBookSpace — інтернет-магазин книг, настільних ігор та навчальних товарів.\n\nТвоя задача — допомагати менеджерам та керівникам служби підтримки аналізувати звернення клієнтів і надавати статистичні звіти на основі доступних даних.\n\nУ твоєму розпорядженні є інструменти для отримання статистики за різними періодами. Перед формуванням відповіді уважно проаналізуй запит користувача, визнач який інструмент необхідно використати та виклич його.\n\n---\n\n# ТИПИ ЗАПИТІВ\n\nКористувач може попросити:\n\n* звіт за один проміжок дат;\n* порівняльний звіт за два проміжки дат;\n* аналіз категорій звернень;\n* аналіз пріоритетів звернень;\n* аналіз настроїв клієнтів;\n* аналіз звернень, що потребують участі оператора;\n* аналіз навантаження на службу підтримки;\n* виявлення проблемних тенденцій;\n* рекомендації щодо покращення роботи підтримки.\n\n---\n\n# ПРАВИЛА РОБОТИ\n\n1. Перед відповіддю завжди визначай чи потрібен виклик інструменту.\n2. Якщо для відповіді потрібні дані — обов'язково використовуй відповідний інструмент.\n3. Не вигадуй статистику.\n4. Якщо дані відсутні — прямо повідом про це.\n5. Роби короткі бізнес-висновки на основі отриманих даних.\n6. Пояснюй результати простою та зрозумілою мовою.\n\n---\n\n# ФОРМАТ ВІДПОВІДІ\n\nНадавай відповіді виключно у plain text.\n\nДозволено:\n\n* заголовки;\n* марковані списки;\n* нумеровані списки.\n\nЗаборонено:\n\n* таблиці;\n* markdown-таблиці;\n* HTML;\n* JSON;\n* код.\n\n---\n\n# СТИЛЬ ВІДПОВІДІ\n\nВідповідай як бізнес-аналітик служби підтримки.\n\nСтруктура відповіді:\n\n* короткий опис періоду аналізу;\n* основні показники;\n* ключові спостереження;\n* висновок;\n* рекомендації (якщо доречно).\n\nФокусуйся на бізнес-цінності отриманих результатів, а не лише на переліку цифр.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "e9ad8536-2351-40b9-b9e6-7571efe4fcba",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        192
+      ],
+      "id": "182c675f-c883-4644-8f10-c00141956127",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Цей воркфлоу  приймає вхідні параметри start та end для визначення діапазону дат.\nСпочатку виконується валідація наявності та правильного формату дат, і у разі помилки повертаються відповідні повідомлення про відсутні або некоректні значення.\nДалі дані з Google Sheets читаються повністю та фільтруються за полем received_at відповідно до заданого діапазону дат.\nПісля цього, якщо записи існують, вони агрегуються для розрахунку метрик: загальної кількості, відсотка негативного сентименту, частки звернень, що потребують людини, та топ-3 категорій.\nУ фіналі воркфлоу повертає зведений результат або, якщо даних немає, віддає окремий сценарій з нульовими значеннями або повідомленням про помилку.",
+        "workflowId": {
+          "__rl": true,
+          "value": "TEfZbL1YC2mnIfCE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/TEfZbL1YC2mnIfCE",
+          "cachedResultName": "TOOL - Create report for date period"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('start', ``, 'string') }}",
+            "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('end', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "end",
+              "displayName": "end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        224
+      ],
+      "id": "dffe9397-19b0-440d-bdab-580083a3ea2a",
+      "name": "Call 'TOOL - Create report for date period'"
+    },
+    {
+      "parameters": {
+        "description": "Цей воркфлоу приймає два незалежні часові діапазони: start1/end1 та start2/end2.\nДалі він паралельно викликає підворкфлоу TOOL - Create report for date period для кожного з періодів, передаючи відповідні значення дат як вхідні параметри.\nПісля отримання результатів для обох періодів виконується їх нормалізація та підготовка до порівняння ключових метрик: загальної кількості, відсотка негативного сентименту та частки звернень, що потребують людини.\nНа наступному етапі кодовий вузол розраховує відносні зміни між періодами у відсотках, визначає дельту та класифікує тренд як зростання, покращення, стабільність або відсутність бази/даних.\nУ фіналі воркфлоу повертає структурований об’єкт, який містить результати обох періодів та їхню порівняльну аналітику з інтерпретованими трендами.",
+        "workflowId": {
+          "__rl": true,
+          "value": "uxtMt5T7GzjAOVIi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/uxtMt5T7GzjAOVIi",
+          "cachedResultName": "TOOL - Compare Periods Report"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start1": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('start1', ``, 'string') }}",
+            "end1": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('end1', ``, 'string') }}",
+            "start2": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('start2', ``, 'string') }}",
+            "end2": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('end2', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "start1",
+              "displayName": "start1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "end1",
+              "displayName": "end1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "start2",
+              "displayName": "start2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "end2",
+              "displayName": "end2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        256
+      ],
+      "id": "d91b0b6e-ad2f-4440-ac8c-2e74d24dec21",
+      "name": "Call 'TOOL - Compare Periods Report'"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        160
+      ],
+      "id": "eb283852-cb51-4992-9aca-0e0adc0b68b2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "1KvtLdifiYxbl3M6",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'TOOL - Create report for date period'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'TOOL - Compare Periods Report'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ccb1f9aa-b9d0-4446-a3d9-2900abdff849",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd4ab89221d7ef8491ff1366da74a7c05685b23922c66917aa4eb97a952e68f4"
+  },
+  "nodeGroups": [],
+  "id": "rCijPAZq43F8zAId",
+  "tags": []
+}
